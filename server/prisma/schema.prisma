@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+enum ClaimStatus {
+  HELD
+  BOOKED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  bookings     Booking[]
+}
+
+model Layout {
+  id    Int    @id @default(autoincrement())
+  name  String
+  seats Seat[]
+  shows Show[]
+}
+
+model Seat {
+  id       Int           @id @default(autoincrement())
+  layoutId Int
+  layout   Layout        @relation(fields: [layoutId], references: [id])
+  row      String
+  number   Int
+  claims   SeatClaim[]
+  bookings BookingSeat[]
+  @@unique([layoutId, row, number])
+}
+
+model Show {
+  id           Int         @id @default(autoincrement())
+  title        String
+  startsAt     DateTime
+  priceInPaise Int
+  layoutId     Int
+  layout       Layout      @relation(fields: [layoutId], references: [id])
+  bookings     Booking[]
+  claims       SeatClaim[]
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id])
+  showId        Int
+  show          Show          @relation(fields: [showId], references: [id])
+  status        BookingStatus @default(PENDING)
+  amountInPaise Int
+  expiresAt     DateTime
+  paymentRef    String?
+  createdAt     DateTime      @default(now())
+  seats         BookingSeat[]
+  claims        SeatClaim[]
+}
+
+// permanent record of what was booked
+model BookingSeat {
+  bookingId Int
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  seatId    Int
+  seat      Seat    @relation(fields: [seatId], references: [id])
+  @@id([bookingId, seatId])
+}
+
+// the live lock on a seat
+model SeatClaim {
+  id        Int         @id @default(autoincrement())
+  showId    Int
+  show      Show        @relation(fields: [showId], references: [id])
+  seatId    Int
+  seat      Seat        @relation(fields: [seatId], references: [id])
+  bookingId Int
+  booking   Booking     @relation(fields: [bookingId], references: [id])
+  status    ClaimStatus @default(HELD)
+  expiresAt DateTime?
+  @@unique([showId, seatId])
+  @@index([status, expiresAt])
+  @@index([bookingId])
+}
