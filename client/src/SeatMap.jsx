@@ -8,16 +8,26 @@ const color = {
   HELD: "bg-yellow-300",
   BOOKED: "bg-gray-400",
 };
+const legend = [
+  ["bg-green-200", "Free"],
+  ["bg-blue-600", "Selected"],
+  ["bg-yellow-300", "Held"],
+  ["bg-gray-400", "Booked"],
+];
 
 export default function SeatMap() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [show, setShow] = useState(null);
   const [seats, setSeats] = useState([]);
   const [picked, setPicked] = useState([]);
   const [error, setError] = useState("");
   const load = () =>
     api(`/shows/${id}/seats`)
-      .then((d) => setSeats(d.seats))
+      .then((d) => {
+        setShow(d.show);
+        setSeats(d.seats);
+      })
       .catch((e) => setError(e.message));
 
   useEffect(() => {
@@ -54,34 +64,54 @@ export default function SeatMap() {
     }
   }
 
+  if (!show) return <p>{error || "Loading seats..."}</p>;
+
   return (
-    <div>
-      {[...new Set(seats.map((s) => s.row))].map((row) => (
-        <div key={row} className="mb-1 flex gap-1 overflow-x-auto">
-          <b className="w-5">{row}</b>
-          {seats
-            .filter((s) => s.row === row)
-            .map((s) => (
-              <button
-                key={s.id}
-                disabled={s.status !== "AVAILABLE"}
-                onClick={() => toggle(s.id)}
-                className={`h-8 w-8 shrink-0 rounded text-xs ${picked.includes(s.id) ? "bg-blue-600 text-white" : color[s.status]}`}
-              >
-                {s.number}
-              </button>
-            ))}
+    <div className="text-center">
+      <h1 className="text-2xl font-bold">{show.title}</h1>
+      <div className="mx-auto mt-4 h-2 w-3/4 rounded-full bg-blue-600" />
+      <p className="mb-6 text-xs text-gray-500">STAGE / SCREEN</p>
+
+      <div className="overflow-x-auto pb-2">
+        <div className="mx-auto w-max">
+          {[...new Set(seats.map((s) => s.row))].map((row) => (
+            <div key={row} className="mb-2 flex items-center gap-2">
+              <b className="w-5">{row}</b>
+              {seats
+                .filter((s) => s.row === row)
+                .map((s) => (
+                  <button
+                    key={s.id}
+                    disabled={s.status !== "AVAILABLE"}
+                    onClick={() => toggle(s.id)}
+                    className={`h-9 w-9 shrink-0 rounded-t-lg text-xs ${picked.includes(s.id) ? "bg-blue-600 text-white" : color[s.status]}`}
+                  >
+                    {s.number}
+                  </button>
+                ))}
+            </div>
+          ))}
         </div>
-      ))}
-      <p className="my-2 text-sm">Green: free. Yellow: held. Grey: booked.</p>
+      </div>
+
+      <div className="my-4 flex flex-wrap justify-center gap-4 text-sm">
+        {legend.map(([c, label]) => (
+          <span key={label} className="flex items-center gap-1">
+            <span className={`h-4 w-4 rounded ${c}`} />
+            {label}
+          </span>
+        ))}
+      </div>
+
       <button
         disabled={!picked.length}
         onClick={hold}
-        className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-40"
+        className="rounded-lg bg-blue-600 px-6 py-3 text-white disabled:opacity-40"
       >
-        Hold {picked.length} seat(s)
+        Hold {picked.length} seat(s) · ₹
+        {(picked.length * show.priceInPaise) / 100}
       </button>
-      <p className="text-red-600">{error}</p>
+      <p className="mt-2 text-red-600">{error}</p>
     </div>
   );
 }
