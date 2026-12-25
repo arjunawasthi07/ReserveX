@@ -1,9 +1,17 @@
 const router = require("express").Router();
+const { rateLimit } = require("express-rate-limit");
 const db = require("./db");
 const { requireAuth } = require("./auth");
 const svc = require("./bookingService");
 
-router.post("/bookings", requireAuth, async (req, res) => {
+const holdLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => String(req.user.id),
+  message: { error: "Too many requests. Wait a minute." },
+});
+
+router.post("/bookings", requireAuth, holdLimit, async (req, res) => {
   const { showId, seatIds } = req.body ?? {};
   res.status(201).json(await svc.holdSeats(req.user.id, showId, seatIds));
 });

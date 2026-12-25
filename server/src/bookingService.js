@@ -25,6 +25,19 @@ async function holdSeats(userId, showId, seatIds) {
   let booking;
   try {
     booking = await db.$transaction(async (tx) => {
+      // lock this user's row so their requests run one at a time
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const active = await tx.booking.count({
+        where: {
+          userId,
+          showId,
+          status: "PENDING",
+          expiresAt: { gt: new Date() },
+        },
+      });
+      if (active)
+        throw new HttpError(409, "Pay or cancel your current hold first");
+
       await tx.seatClaim.deleteMany({
         where: {
           showId,

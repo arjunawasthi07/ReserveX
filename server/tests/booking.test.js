@@ -98,3 +98,8 @@ test("only the owner can pay, and cancel frees the seat", async () => {
 test("normal users cannot create shows", async () => {
   await post("/shows", await token("a"), {}).expect(403);
 });
+test("one user gets only one active hold, even with two clicks at once", async () => {
+  const a = await token("a");
+  const results = await Promise.all([hold(a, [seats[0]]), hold(a, [seats[1]])]);
+  expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+});
