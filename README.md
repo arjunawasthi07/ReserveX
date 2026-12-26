@@ -4,32 +4,43 @@
 
 **Live:** https://reserve-x-n2ye.vercel.app
 **Demo login:** guest@example.com / guest12345
+
 The free server sleeps when idle, so the first load can take about a minute.
+
+![Seat map](docs/seatmap.png)
 
 ## Features
 - Hold up to 6 seats for 5 minutes, then pay (simulated) or cancel
+- Unpaid holds expire automatically
 - Seat changes appear live on other screens
-- Admin can create layouts and shows
+- Admin can create seat layouts and shows
+- Ticket-style show listing and a theatre seat map
 
 ## Tech
-React, Tailwind, Node.js, Express, Prisma, PostgreSQL, Socket.IO, Jest
+React, Tailwind CSS, Node.js, Express, Prisma, PostgreSQL, Socket.IO, Jest,
+GitHub Actions. Hosted on Vercel, Render and Neon.
 
 ## How double booking is prevented
 A unique index on (showId, seatId) lets only one request claim a seat.
-A test sends 50 requests for one seat and exactly one succeeds.
+A multi-seat hold runs in a transaction, so all seats are held or none.
+
+## Tests
+Six tests run on every push, including 50 simultaneous requests for one seat,
+where exactly one succeeds.
+
+## Abuse protection
+- Limits on repeated failed logins and on hold requests
+- One active hold per user per show
+
+## Load test (local machine)
+Seat map API, 50 concurrent connections for 20 seconds (autocannon):
+about 875 requests/sec, median latency 53 ms, 99th percentile 102 ms.
 
 ## Run locally
 1. Start PostgreSQL and create `server/.env` with DATABASE_URL, JWT_SECRET,
    CLIENT_URL, PORT and ADMIN_PASSWORD.
 2. In `server`: `npm i`, `npx prisma migrate dev`, `node prisma/seed.js`, `npm run dev`
 3. In `client`: create `.env` with VITE_API_URL, then `npm i` and `npm run dev`
- ## Load test (local machine)
-Seat map API, 50 concurrent connections for 20 seconds (autocannon):
-about 875 requests/sec, median latency 53 ms, 99th percentile 102 ms.
-
-## Abuse protection
-- Limits on repeated failed logins and on hold requests
-- One active hold per user per show
 
 ## Known limits
 - Payment is simulated

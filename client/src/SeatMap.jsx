@@ -4,15 +4,15 @@ import { io } from "socket.io-client";
 import { api, API } from "./api";
 
 const color = {
-  AVAILABLE: "bg-green-200",
-  HELD: "bg-yellow-300",
-  BOOKED: "bg-gray-400",
+  AVAILABLE: "bg-white border border-[var(--plum)]",
+  HELD: "bg-[var(--gold)]",
+  BOOKED: "bg-gray-300 text-gray-500",
 };
 const legend = [
-  ["bg-green-200", "Free"],
-  ["bg-blue-600", "Selected"],
-  ["bg-yellow-300", "Held"],
-  ["bg-gray-400", "Booked"],
+  [color.AVAILABLE, "Free"],
+  ["bg-[var(--plum)]", "Yours"],
+  [color.HELD, "Held"],
+  [color.BOOKED, "Booked"],
 ];
 
 export default function SeatMap() {
@@ -65,53 +65,56 @@ export default function SeatMap() {
   }
 
   if (!show) return <p>{error || "Loading seats..."}</p>;
+  const names = seats
+    .filter((s) => picked.includes(s.id))
+    .map((s) => s.row + s.number)
+    .join(", ");
 
   return (
-    <div className="text-center">
-      <h1 className="text-2xl font-bold">{show.title}</h1>
-      <div className="mx-auto mt-4 h-2 w-3/4 rounded-full bg-blue-600" />
-      <p className="mb-6 text-xs text-gray-500">STAGE / SCREEN</p>
-
-      <div className="overflow-x-auto pb-2">
+    <div>
+      <h1>{show.title}</h1>
+      <div className="panel overflow-x-auto">
         <div className="mx-auto w-max">
-          {[...new Set(seats.map((s) => s.row))].map((row) => (
-            <div key={row} className="mb-2 flex items-center gap-2">
-              <b className="w-5">{row}</b>
-              {seats
-                .filter((s) => s.row === row)
-                .map((s) => (
+          <div className="mx-6 h-6 rounded-t-[50%] border-t-4 border-[var(--plum)]" />
+          <p className="mb-6 text-center text-sm text-gray-500">
+            Screen this way
+          </p>
+          {[...new Set(seats.map((s) => s.row))].map((row) => {
+            const inRow = seats.filter((s) => s.row === row);
+            return (
+              <div key={row} className="mb-2 flex items-center gap-1.5">
+                <b className="w-5">{row}</b>
+                {inRow.map((s, i) => (
                   <button
                     key={s.id}
+                    aria-label={`Seat ${row}${s.number}, ${s.status.toLowerCase()}`}
                     disabled={s.status !== "AVAILABLE"}
                     onClick={() => toggle(s.id)}
-                    className={`h-9 w-9 shrink-0 rounded-t-lg text-xs ${picked.includes(s.id) ? "bg-blue-600 text-white" : color[s.status]}`}
+                    className={`h-8 w-8 rounded-t-lg rounded-b-sm text-xs ${i === Math.floor(inRow.length / 2) ? "ml-6" : ""} ${picked.includes(s.id) ? "bg-[var(--plum)] text-white" : color[s.status]}`}
                   >
                     {s.number}
                   </button>
                 ))}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </div>
-
-      <div className="my-4 flex flex-wrap justify-center gap-4 text-sm">
+      <div className="my-4 flex flex-wrap gap-4 text-sm">
         {legend.map(([c, label]) => (
-          <span key={label} className="flex items-center gap-1">
+          <span key={label} className="flex items-center gap-1.5">
             <span className={`h-4 w-4 rounded ${c}`} />
             {label}
           </span>
         ))}
       </div>
-
-      <button
-        disabled={!picked.length}
-        onClick={hold}
-        className="rounded-lg bg-blue-600 px-6 py-3 text-white disabled:opacity-40"
-      >
-        Hold {picked.length} seat(s) · ₹
-        {(picked.length * show.priceInPaise) / 100}
-      </button>
-      <p className="mt-2 text-red-600">{error}</p>
+      <div className="panel sticky bottom-3 flex flex-wrap items-center justify-between gap-3">
+        <p>{names ? `Seats ${names}` : "Pick up to 6 seats"}</p>
+        <button disabled={!picked.length} onClick={hold} className="btn">
+          Hold for ₹{(picked.length * show.priceInPaise) / 100}
+        </button>
+        {error && <p className="w-full text-red-700">{error}</p>}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, NavLink, useNavigate } from "react-router-dom";
 import Login from "./Login";
 import Shows from "./Shows";
 import SeatMap from "./SeatMap";
@@ -9,6 +9,7 @@ import Admin from "./Admin";
 export default function App() {
   const [role, setRole] = useState(localStorage.getItem("role"));
   const navigate = useNavigate();
+
   function onAuth(data) {
     if (data) {
       localStorage.setItem("token", data.token);
@@ -17,25 +18,53 @@ export default function App() {
     setRole(data?.role ?? null);
     navigate(data ? "/" : "/login");
   }
+
+  const link = ({ isActive }) =>
+    isActive ? "border-b-2 border-[var(--gold)] pb-1" : "pb-1 opacity-80";
+
   return (
-    <div className="mx-auto max-w-3xl p-4">
-      <nav className="mb-6 flex gap-4 border-b pb-3">
-        <Link to="/">Shows</Link>
-        {role && <Link to="/bookings">My bookings</Link>}
-        {role === "ADMIN" && <Link to="/admin">Admin</Link>}
-        {role ? (
-          <button onClick={() => onAuth(null)}>Log out</button>
-        ) : (
-          <Link to="/login">Log in</Link>
-        )}
-      </nav>
-      <Routes>
-        <Route path="/" element={<Shows />} />
-        <Route path="/login" element={<Login onAuth={onAuth} />} />
-        <Route path="/shows/:id" element={<SeatMap />} />
-        <Route path="/bookings" element={<MyBookings />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-[var(--plum)] text-white">
+        <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-5 px-4 py-4">
+          <Link to="/" className="display mr-auto text-2xl font-extrabold">
+            ReserveX
+          </Link>
+          <NavLink to="/" end className={link}>
+            Shows
+          </NavLink>
+          {role && (
+            <NavLink to="/bookings" className={link}>
+              My bookings
+            </NavLink>
+          )}
+          {role === "ADMIN" && (
+            <NavLink to="/admin" className={link}>
+              Admin
+            </NavLink>
+          )}
+          {role ? (
+            <button onClick={() => onAuth(null)}>Log out</button>
+          ) : (
+            <NavLink to="/login" className={link}>
+              Log in
+            </NavLink>
+          )}
+        </nav>
+      </header>
+
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+        <Routes>
+          <Route path="/" element={<Shows />} />
+          <Route path="/login" element={<Login onAuth={onAuth} />} />
+          <Route path="/shows/:id" element={<SeatMap />} />
+          <Route path="/bookings" element={<MyBookings />} />
+          <Route path="/admin" element={<Admin />} />
+        </Routes>
+      </main>
+
+      <footer className="border-t border-[var(--line)] py-4 text-center text-sm text-gray-500">
+        Built by Arjun. Payments are simulated.
+      </footer>
     </div>
   );
 }

@@ -9,31 +9,39 @@ export default function Login({ onAuth }) {
     api(`/auth/${path}`, { email, password })
       .then(onAuth)
       .catch((e) => setError(e.message));
+
   return (
-    <div className="flex max-w-xs flex-col gap-3">
-      <input
-        className="border p-2"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        className="border p-2"
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button
-        className="rounded bg-blue-600 p-2 text-white"
-        onClick={() => go("login")}
-      >
-        Log in
+    <form
+      className="panel mx-auto flex max-w-sm flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        go("login");
+      }}
+    >
+      <h1>Welcome</h1>
+      <label>
+        Email
+        <input
+          className="field"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </label>
+      <label>
+        Password
+        <input
+          className="field"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </label>
+      <button className="btn">Log in</button>
+      <button type="button" className="btn-line" onClick={() => go("register")}>
+        Create account
       </button>
-      <button className="rounded border p-2" onClick={() => go("register")}>
-        Register
-      </button>
-      <p className="text-red-600">{error}</p>
-    </div>
+      {error && <p className="text-red-700">{error}</p>}
+    </form>
   );
 }

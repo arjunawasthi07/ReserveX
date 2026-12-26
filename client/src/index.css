@@ -1,1 +1,16 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&display=swap");
 @import "tailwindcss";
+
+:root { --ink:#1d2433; --plum:#4a1736; --gold:#f2b705; --paper:#f5f6f8; --line:#d9dce3; }
+body { background:var(--paper); color:var(--ink); font-family:"Public Sans",sans-serif; }
+h1,h2,.display { font-family:"Bricolage Grotesque",sans-serif; }
+h1 { font-size:2rem; font-weight:800; line-height:1.15; margin-bottom:1.25rem; }
+
+.btn { background:var(--plum); color:#fff; font-weight:600; padding:.65rem 1.1rem; border-radius:6px; cursor:pointer; }
+.btn:disabled { opacity:.4; cursor:default; }
+.btn-line { border:1px solid var(--plum); color:var(--plum); font-weight:600; padding:.6rem 1.1rem; border-radius:6px; cursor:pointer; }
+.field { width:100%; background:#fff; border:1px solid var(--line); border-radius:6px; padding:.65rem .8rem; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1.25rem; }
+.ticket { display:flex; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.stub { background:var(--plum); color:#fff; width:5.5rem; flex-shrink:0; display:flex; flex-direction:column; justify-content:center; align-items:center; border-right:3px dashed var(--paper); }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
