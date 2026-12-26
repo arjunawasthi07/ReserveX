@@ -3,7 +3,7 @@
 ![tests](https://github.com/arjunawasthi07/ReserveX/actions/workflows/test.yml/badge.svg)
 
 **Live:** https://reserve-x-n2ye.vercel.app
-**Demo login:** demo@example.com / demo12345
+**Demo login:** guest@example.com / guest12345
 The free server sleeps when idle, so the first load can take about a minute.
 
 ## Features
