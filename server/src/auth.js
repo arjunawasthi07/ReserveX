@@ -11,7 +11,12 @@ const sign = (u) =>
 
 router.post("/register", async (req, res) => {
   const { email, password } = req.body ?? {};
-  if (!email?.includes("@") || !password || password.length < 8)
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email.includes("@") ||
+    password.length < 8
+  )
     throw new HttpError(400, "Valid email and 8+ character password required");
   const passwordHash = await bcrypt.hash(password, 10);
   try {
@@ -45,9 +50,11 @@ function requireAuth(req, res, next) {
     next(new HttpError(401, "Please log in"));
   }
 }
+
 function requireAdmin(req, res, next) {
   next(
     req.user.role === "ADMIN" ? undefined : new HttpError(403, "Admins only"),
   );
 }
+
 module.exports = { router, requireAuth, requireAdmin, sign };

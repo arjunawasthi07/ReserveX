@@ -57,7 +57,8 @@ router.get("/shows", async (req, res) => {
 
 router.get("/shows/:id/seats", async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) throw new HttpError(400, "Bad show id");
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647)
+    throw new HttpError(400, "Bad show id");
   const show = await db.show.findUnique({ where: { id } });
   if (!show) throw new HttpError(404, "Show not found");
   const [seats, claims] = await Promise.all([

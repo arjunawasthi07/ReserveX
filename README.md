@@ -25,7 +25,7 @@ A unique index on (showId, seatId) lets only one request claim a seat.
 A multi-seat hold runs in a transaction, so all seats are held or none.
 
 ## Tests
-Six tests run on every push, including 50 simultaneous requests for one seat,
+Seven tests run on every push, including 50 simultaneous requests for one seat,
 where exactly one succeeds.
 
 ## Abuse protection

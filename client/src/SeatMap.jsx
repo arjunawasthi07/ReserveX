@@ -55,6 +55,7 @@ export default function SeatMap() {
     );
 
   async function hold() {
+    if (!localStorage.getItem("token")) return navigate("/login");
     try {
       await api("/bookings", { showId: Number(id), seatIds: picked });
       navigate("/bookings");

@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Routes, Route, Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
 import Login from "./Login";
 import Shows from "./Shows";
 import SeatMap from "./SeatMap";
@@ -57,8 +64,14 @@ export default function App() {
           <Route path="/" element={<Shows />} />
           <Route path="/login" element={<Login onAuth={onAuth} />} />
           <Route path="/shows/:id" element={<SeatMap />} />
-          <Route path="/bookings" element={<MyBookings />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route
+            path="/bookings"
+            element={role ? <MyBookings /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/admin"
+            element={role === "ADMIN" ? <Admin /> : <Navigate to="/" />}
+          />
         </Routes>
       </main>
 
