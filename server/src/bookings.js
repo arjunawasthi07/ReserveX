@@ -3,11 +3,13 @@ const { rateLimit } = require("express-rate-limit");
 const db = require("./db");
 const { requireAuth } = require("./auth");
 const svc = require("./bookingService");
+const { limitStore } = require("./redis");
 
 const holdLimit = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
   keyGenerator: (req) => String(req.user.id),
+  store: limitStore("hold:"),
   message: { error: "Too many requests. Wait a minute." },
 });
 
