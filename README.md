@@ -18,15 +18,18 @@ The free server sleeps when idle, so the first load can take about a minute.
 
 ## Tech
 React, Tailwind CSS, Node.js, Express, Prisma, PostgreSQL, Socket.IO, Jest,
-GitHub Actions. Hosted on Vercel, Render and Neon.
+Playwright, GitHub Actions. Hosted on Vercel, Render and Neon.
 
 ## How double booking is prevented
 A unique index on (showId, seatId) lets only one request claim a seat.
 A multi-seat hold runs in a transaction, so all seats are held or none.
 
 ## Tests
-Seven tests run on every push, including 50 simultaneous requests for one seat,
-where exactly one succeeds.
+Seven API tests run on every push, including 50 simultaneous requests for one
+seat, where exactly one succeeds.
+
+A Playwright browser test checks that one user's hold and payment appear
+live on another user's screen.
 
 ## Abuse protection
 - Limits on repeated failed logins and on hold requests

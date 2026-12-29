@@ -11,9 +11,6 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-retries 10
-    defaults:
-      run:
-        working-directory: server
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/seats_test
       JWT_SECRET: ci-secret
@@ -22,6 +19,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm ci
-      - run: npx prisma generate
-      - run: npm test
+      - name: Install backend
+        run: npm ci && npx prisma generate
+        working-directory: server
+      - name: API tests
+        run: npm test
+        working-directory: server
+      - name: Install website
+        run: npm ci && npx playwright install --with-deps chromium
+        working-directory: client
+      - name: Browser test
+        run: npx playwright test
+        working-directory: client

@@ -26,4 +26,5 @@ Thumbs.db
 .vscode/
 
 # Temporary files
-*.tmp
+*.tmptest-results
+playwright-report
