@@ -43,6 +43,7 @@ about 875 requests/sec, median latency 53 ms, 99th percentile 102 ms.
 3. In `client`: create `.env` with VITE_API_URL, then `npm i` and `npm run dev`
 
 ## Known limits
+- `npm audit` reports issues inside Prisma 6 tooling; fixing them needs a major upgrade
 - Payment is simulated
 - Rate limit counts are kept in memory and reset on restart
 - Live events work on a single server only
